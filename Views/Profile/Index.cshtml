@@ -1,0 +1,239 @@
+﻿@model MiniSocialAppDB.Models.Data.UserProfileVM
+@{
+    ViewBag.Title = "Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link href="~/Content/StyleSheet1.css" rel="stylesheet" />
+
+
+<!-- Magic Background -->
+<div class="magic-background"></div>
+
+<!-- Floating Orbs -->
+<div class="floating-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<main aria-labelledby="title">
+    <div id="page-profile" class="demo-page">
+        <div class="main-container">
+            <!-- LEFT SIDEBAR -->
+            <aside class="sidebar">
+                <div class="user-profile-card">
+                    <img src="@Model.ProfileImageUrl" alt="@Model.FullName">
+                    <div class="user-profile-info">
+                        <h4>@Model.FullName</h4>
+                        <p>@("@"+Model.UserName)</p>
+                    </div>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a href="@Url.Action("Index","Home")" class="nav-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"></path>
+                        </svg>
+                        <span>Home</span>
+                    </a>
+                    <a href="@Url.Action("Index","Profile")" class="nav-item active">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span>Profile</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- MAIN FEED -->
+            <main class="feed-container">
+                <div class="profile-header">
+                    <div class="profile-cover"></div>
+                    <div class="profile-info">
+                        <img src="@Model.ProfileImageUrl" alt="@Model.FullName" class="profile-pic-large">
+                        <div class="profile-actions">
+                            @if (Model.IsCurrentUser)
+                            {
+                                <a href="@Url.Action("Edit","Profile")" class="btn-edit-profile">✨ Edit Profile</a>
+                            }
+                            else
+                            {
+                                <button class="btn-follow @(Model.IsFollowedByCurrentUser ? "following" : "")" data-userid="@Model.UserId">
+                                    @(Model.IsFollowedByCurrentUser ? "✓ Following" : "+ Follow")
+                                </button>
+                            }
+                        </div>
+                        <div class="profile-details">
+                            <h2 class="profile-name">@Model.FullName</h2>
+                            <p class="profile-username">@("@"+Model.UserName)</p>
+                            <p class="profile-bio">@Model.Bio</p>
+                            <div class="profile-stats">
+                                <div class="stat-item">
+                                    <div class="stat-value">@Model.PostsCount</div>
+                                    <div class="stat-label">Posts</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">@Model.FollowersCount</div>
+                                    <div class="stat-label">Followers</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">@Model.FollowingCount</div>
+                                    <div class="stat-label">Following</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Posts -->
+                @if (Model.Posts != null && Model.Posts.Any())
+                {
+                    foreach (var post in Model.Posts)
+                    {
+                        <article class="post-card" id="post-@post.PostId">
+                            <div class="post-header">
+                                <div class="post-user-info">
+                                    <img src="@post.ProfileImageUrl" alt="@post.FullName" class="profile-pic">
+                                    <div class="post-user-details">
+                                        <h4>@post.FullName</h4>
+                                        <p>@("@"+post.UserName) · @post.TimeAgo</p>
+                                    </div>
+                                </div>
+                                @if (post.UserId == ViewBag.CurrentUserId)
+                                {
+                                    <button class="post-options" onclick="deletePost(@post.PostId)">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                        </svg>
+                                    </button>
+                                }
+                            </div>
+                            <div class="post-content">@Html.Raw(post.Content)</div>
+                            @if (!string.IsNullOrEmpty(post.ImageUrl))
+                            {
+                                <img src="@post.ImageUrl" alt="Post image" class="post-image">
+                            }
+                            <div class="post-stats">
+                                <span id="like-count-@post.PostId">❤️ @post.LikeCount likes</span>
+                                <span id="comment-count-@post.PostId">💬 @post.CommentCount comments</span>
+                            </div>
+                            <div class="post-actions">
+                                <button class="post-action-btn @(post.IsLikedByCurrentUser ? "liked" : "")"
+                                        id="like-btn-@post.PostId"
+                                        onclick="toggleLike(@post.PostId)">
+                                    <svg viewBox="0 0 24 24" fill="@(post.IsLikedByCurrentUser ? "currentColor" : "none")" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                    </svg>
+                                    <span id="like-text-@post.PostId">@(post.IsLikedByCurrentUser ? "Liked" : "Like")</span>
+                                </button>
+                                <button class="post-action-btn" onclick="toggleComments(@post.PostId)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                    <span>Comment</span>
+                                </button>
+                                <button class="post-action-btn" onclick="sharePost(@post.PostId)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="18" cy="5" r="3"></circle>
+                                        <circle cx="6" cy="12" r="3"></circle>
+                                        <circle cx="18" cy="19" r="3"></circle>
+                                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                                    </svg>
+                                    <span>Share</span>
+                                </button>
+                            </div>
+
+                            <!-- Comments Section -->
+                            <div class="comments-section" id="comments-@post.PostId" style="display: none;">
+                                <div class="comments-list" id="comments-list-@post.PostId">
+                                    <!-- Comments will be loaded here -->
+                                </div>
+                                <div class="add-comment">
+                                    <img src="@ViewBag.CurrentUserProfileImage" alt="Your profile" class="profile-pic-small">
+                                    <input type="text" id="comment-input-@post.PostId" placeholder="Write a comment... 💭" maxlength="500">
+                                    <button onclick="addComment(@post.PostId)">Post</button>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <h3>✨ No posts yet</h3>
+                        <p>@Model.FullName hasn't posted anything yet.</p>
+                    </div>
+                }
+            </main>
+
+            <!-- RIGHT SIDEBAR -->
+            <aside class="right-sidebar">
+                <div class="widget">
+                    <h3 class="widget-header">✨ About</h3>
+                    <div style="display: flex; flex-direction: column; gap: 1rem; font-size: 0.9375rem;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-secondary); transition: all 0.3s ease; cursor: pointer;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            <span>@Model.Bio</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--text-secondary); transition: all 0.3s ease; cursor: pointer;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span>Joined @Model.CreatedAt.ToString("MMMM yyyy")</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<script src="~/Scripts/JavaScript.js"></script>
+
+@section Scripts {
+    <script>
+        // Follow button with animation
+        $(document).ready(function () {
+            $('.btn-follow').click(function () {
+                var userId = $(this).data('userid');
+                var btn = $(this);
+
+                // Add loading animation
+                btn.css('pointer-events', 'none');
+                btn.html('<span style="display: inline-block; animation: spin 1s linear infinite;">⚡</span>');
+
+                $.ajax({
+                    url: '/Home/ToggleFollow',
+                    type: 'POST',
+                    data: { userId: userId },
+                    success: function (data) {
+                        if (data.success) {
+                            if (data.following) {
+                                btn.html('✓ Following');
+                                btn.addClass('following');
+                            } else {
+                                btn.html('+ Follow');
+                                btn.removeClass('following');
+                            }
+                        }
+                        btn.css('pointer-events', 'auto');
+                    },
+                    error: function () {
+                        btn.html('+ Follow');
+                        btn.css('pointer-events', 'auto');
+                    }
+                });
+            });
+        });
+    </script>
+   
+}

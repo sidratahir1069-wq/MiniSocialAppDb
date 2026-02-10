@@ -1,0 +1,110 @@
+﻿@model MiniSocialAppDB.Models.Data.EditProfileVM
+@{
+    ViewBag.Title = "Edit Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .text-danger {
+        color: #dc3545;
+        font-size: 13px;
+        margin-top: 5px;
+        display: block;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color) !important;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn-secondary:hover {
+        background: #d0d0d0;
+    }
+</style>
+<link href="~/Content/Site.css" rel="stylesheet" />
+<link href="~/Content/StyleSheet1.css" rel="stylesheet" />
+<div class="main-container">
+    <aside class="sidebar">
+        <div class="user-profile-card">
+            @{
+                var currentUserProfileImage = ViewBag.CurrentUserProfileImage ?? "/Content/images/default-avatar.png";
+            }
+            <img src="@currentUserProfileImage" alt="Your profile">
+            <div class="user-profile-info">
+                <h4>@(Session["CurrentUserFullName"] ?? "User")</h4>
+                <p>@("@" + (Session["CurrentUserName"] ?? "username"))</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Home")" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"></path>
+                </svg>
+                <span>Home</span>
+            </a>
+            <a href="@Url.Action("Index", "Profile")" class="nav-item active">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Profile</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="feed-container" style="max-width: 600px;">
+        <div class="create-post" style="margin-bottom: 0;">
+            <h2 style="margin-bottom: 30px; color: #333;">Edit Profile</h2>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-error">@TempData["Error"]</div>
+            }
+
+            @Html.ValidationSummary(false, "", new { @class = "alert alert-error" })
+
+            @using (Html.BeginForm("Edit", "Profile", FormMethod.Post, new { enctype = "multipart/form-data" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">Current Profile Picture</label>
+                    <img src="@Model.ProfileImageUrl" alt="Profile" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-color);">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label for="ProfileImage" style="display: block; margin-bottom: 8px; font-weight: 600;">Change Profile Picture</label>
+                    <input type="file" id="ProfileImage" name="ProfileImage" accept="image/*" class="form-control" />
+                    <small style="color: #666; display: block; margin-top: 5px;">Max size: 5MB</small>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 25px;">
+                    @Html.LabelFor(m => m.FullName, new { style = "display: block; margin-bottom: 8px; font-weight: 600;" })
+                    @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Enter your full name", style = "width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px;" })
+                    @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group" style="margin-bottom: 25px;">
+                    @Html.LabelFor(m => m.Bio, new { style = "display: block; margin-bottom: 8px; font-weight: 600;" })
+                    @Html.TextAreaFor(m => m.Bio, new { @class = "form-control", placeholder = "Tell us about yourself...", rows = 4, style = "width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; resize: vertical;" })
+                    @Html.ValidationMessageFor(m => m.Bio, "", new { @class = "text-danger" })
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 30px;">
+                    <button type="submit" class="btn-primary" style="flex: 1;">Save Changes</button>
+                    <a href="@Url.Action("Index", "Profile")" class="btn-secondary" style="flex: 1; text-align: center; padding: 12px 24px; background: #e0e0e0; color: #333; border-radius: 8px; text-decoration: none; font-weight: 600;">Cancel</a>
+                </div>
+            }
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+}

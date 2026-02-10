@@ -1,0 +1,220 @@
+﻿@model List<MiniSocialAppDB.Models.Data.FeedPostVM>
+@{
+    ViewBag.Title = "Home Feed";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link href="~/Content/StyleSheet2.css" rel="stylesheet" />
+<link href="~/Content/StyleSheet1.css" rel="stylesheet" />
+   
+
+<!-- Magic Background -->
+<div class="magic-background"></div>
+
+<!-- Floating Orbs -->
+<div class="floating-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<!-- Main Container -->
+<div class="main-container">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+        <div class="user-profile-card">
+            <img src="@ViewBag.CurrentUserProfileImage" alt="Your profile">
+            <div class="user-profile-info">
+                <h4>@ViewBag.CurrentUserFullName</h4>
+                <p>@("@" + ViewBag.CurrentUserName)</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="@Url.Action("Index", "Home")" class="nav-item active">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"></path>
+                </svg>
+                <span>Home</span>
+            </a>
+            <a href="@Url.Action("Index", "Profile")" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Profile</span>
+            </a>
+            <a href="#" class="nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Network</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Feed -->
+    <main class="feed-container">
+        <!-- Success/Error Messages -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-error">@TempData["Error"]</div>
+        }
+
+        <!-- Create Post -->
+        <div class="create-post">
+            @using (Html.BeginForm("CreatePost", "Home", FormMethod.Post, new { enctype = "multipart/form-data" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="create-post-header">
+                    <img src="@ViewBag.CurrentUserProfileImage" alt="Your profile" class="profile-pic">
+                    <div class="create-post-input">
+                        <textarea name="Content" placeholder="What's on your mind? ✨" required maxlength="1000"></textarea>
+                    </div>
+                </div>
+                <div class="create-post-actions">
+                    <div class="action-icons">
+                        <label for="imageUpload" class="action-icon-btn" title="Add image">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                            <input type="file" id="imageUpload" name="ImageFile" accept="image/*" style="display: none;" onchange="previewImage(this)">
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-primary">✨ Share Post</button>
+                </div>
+                <div id="imagePreview" style="display: none; margin-top: 10px;">
+                    <img id="preview" style="max-width: 200px; border-radius: 8px;">
+                    <button type="button" onclick="clearImage()" style="margin-left: 10px;">Remove</button>
+                </div>
+            }
+        </div>
+
+        <!-- Feed Posts -->
+        @if (Model != null && Model.Any())
+        {
+            foreach (var post in Model)
+            {
+                <article class="post-card" id="post-@post.PostId">
+                    <div class="post-header">
+                        <div class="post-user-info">
+                            <a href="@Url.Action("Index", "Profile", new { username = post.UserName })">
+                                <img src="@post.ProfileImageUrl" alt="@post.FullName" class="profile-pic">
+                            </a>
+                            <div class="post-user-details">
+                                <h4><a href="@Url.Action("Index", "Profile", new { username = post.UserName })">@post.FullName</a></h4>
+                                <p>@@@post.UserName · @post.TimeAgo</p>
+                            </div>
+                        </div>
+                        @if (post.UserId == ViewBag.CurrentUserId)
+                        {
+                            <button class="post-options" onclick="deletePost(@post.PostId)">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        }
+                    </div>
+                    <div class="post-content">@Html.Raw(post.Content)</div>
+                    @if (!string.IsNullOrEmpty(post.ImageUrl))
+                    {
+                        <img src="@post.ImageUrl" alt="Post image" class="post-image">
+                    }
+                    <div class="post-stats">
+                        <span id="like-count-@post.PostId">❤️ @post.LikeCount likes</span>
+                        <span id="comment-count-@post.PostId">💬 @post.CommentCount comments</span>
+                    </div>
+                    <div class="post-actions">
+                        <button class="post-action-btn @(post.IsLikedByCurrentUser ? "liked" : "")"
+                                id="like-btn-@post.PostId"
+                                onclick="toggleLike(@post.PostId)">
+                            <svg viewBox="0 0 24 24" fill="@(post.IsLikedByCurrentUser ? "currentColor" : "none")" stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                            <span id="like-text-@post.PostId">@(post.IsLikedByCurrentUser ? "Liked" : "Like")</span>
+                        </button>
+                        <button class="post-action-btn" onclick="toggleComments(@post.PostId)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            <span>Comment</span>
+                        </button>
+                        <button class="post-action-btn" onclick="sharePost(@post.PostId)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="18" cy="5" r="3"></circle>
+                                <circle cx="6" cy="12" r="3"></circle>
+                                <circle cx="18" cy="19" r="3"></circle>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                            </svg>
+                            <span>Share</span>
+                        </button>
+                    </div>
+
+                    <!-- Comments Section -->
+                    <div class="comments-section" id="comments-@post.PostId" style="display: none;">
+                        <div class="comments-list" id="comments-list-@post.PostId">
+                            <!-- Comments will be loaded here -->
+                        </div>
+                        <div class="add-comment">
+                            <img src="@ViewBag.CurrentUserProfileImage" alt="Your profile" class="profile-pic-small">
+                            <input type="text" id="comment-input-@post.PostId" placeholder="Write a comment... 💭" maxlength="500">
+                            <button onclick="addComment(@post.PostId)">Post</button>
+                        </div>
+                    </div>
+                </article>
+            }
+        }
+        else
+        {
+            <div class="empty-state">
+                <h3>✨ No posts yet</h3>
+                <p>Start creating amazing content!</p>
+            </div>
+        }
+    </main>
+
+    <!-- Right Sidebar -->
+    <aside class="right-sidebar">
+        <div class="widget">
+            <h3 class="widget-header">✨ Suggested for you</h3>
+            <div id="suggested-users">
+                <!-- Will be loaded via AJAX -->
+            </div>
+        </div>
+
+        <div class="widget">
+            <h3 class="widget-header">🔥 Trending Topics</h3>
+            <div class="trending-topic">
+                <h4>#WebDevelopment</h4>
+                <p>15.2k posts today</p>
+            </div>
+            <div class="trending-topic">
+                <h4>#ASPNET</h4>
+                <p>8.4k posts today</p>
+            </div>
+            <div class="trending-topic">
+                <h4>#Programming</h4>
+                <p>42.1k posts today</p>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<!-- Floating Action Button -->
+<div class="fab" onclick="scrollToTop()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+</div>
+
+<script src="~/Scripts/JavaScript.js"></script>

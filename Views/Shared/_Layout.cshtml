@@ -1,0 +1,243 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - SocialHub</title>
+
+    <!-- CSS - IMPORTANT: Load in this order -->
+    <link href="~/Content/StyleSheet1.css" rel="stylesheet" />
+    <link href="~/Content/Site.css" rel="stylesheet" />
+    <!-- jQuery - MUST be loaded first -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+</head>
+<body>
+    <!-- Enhanced Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="@Url.Action("Index", "Home")" style="text-decoration: none;">
+                <div class="logo">
+                    <div class="logo-icon">S</div>
+                    SocialHub
+                </div>
+            </a>
+
+            <div class="nav-search">
+                <input type="text" placeholder="Search..." id="globalSearch">
+            </div>
+
+            <div class="nav-actions">
+                @if (Session["CurrentUserId"] != null)
+                {
+                    <!-- Notification Icon -->
+                    <button class="icon-btn notification-badge" id="notificationBtn" data-count="0" onclick="toggleNotifications()">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Notification Dropdown -->
+                    <div id="notificationDropdown" style="display: none; position: absolute; top: 60px; right: 100px; background: white; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); width: 350px; max-height: 400px; overflow-y: auto; z-index: 2000;">
+                        <div style="padding: 15px; border-bottom: 1px solid #e5e7eb;">
+                            <h4 style="margin: 0; font-size: 16px; font-weight: 700;">Notifications</h4>
+                        </div>
+                        <div id="notificationList" style="padding: 10px;">
+                            <p style="text-align: center; color: #9ca3af; padding: 20px;">No new notifications</p>
+                        </div>
+                    </div>
+
+                    <a href="@Url.Action("Index", "Profile")">
+                        <img src="@(ViewBag.CurrentUserProfileImage ?? "/Content/images/default-avatar.png")"
+                             class="profile-pic-small">
+                    </a>
+                    <a href="@Url.Action("Logout", "Account")" class="btn-primary" style="padding: 8px 16px; font-size: 14px; text-decoration: none;">Logout</a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Login", "Account")" class="btn-primary" style="text-decoration: none;">Login</a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <div>
+        @RenderBody()
+    </div>
+
+    @RenderSection("Scripts", false)
+
+    <script>
+        // Notification System
+        let notifications = [];
+
+        function toggleNotifications() {
+            var dropdown = $('#notificationDropdown');
+            if (dropdown.is(':visible')) {
+                dropdown.fadeOut(200);
+            } else {
+                dropdown.fadeIn(200);
+                loadNotifications();
+            }
+        }
+
+        function loadNotifications() {
+            // Load from sessionStorage
+            var stored = sessionStorage.getItem('notifications');
+            if (stored) {
+                notifications = JSON.parse(stored);
+                displayNotifications();
+            }
+        }
+
+        function addNotification(type, message, username, profileImage) {
+            var notification = {
+                id: Date.now(),
+                type: type,
+                message: message,
+                username: username,
+                profileImage: profileImage,
+                time: new Date().toISOString(),
+                read: false
+            };
+
+            notifications.unshift(notification);
+
+            // Keep only last 20 notifications
+            if (notifications.length > 20) {
+                notifications = notifications.slice(0, 20);
+            }
+
+            // Save to sessionStorage
+            sessionStorage.setItem('notifications', JSON.stringify(notifications));
+
+            // Update badge
+            updateNotificationBadge();
+            displayNotifications();
+        }
+
+        function displayNotifications() {
+            var list = $('#notificationList');
+
+            if (notifications.length === 0) {
+                list.html('<p style="text-align: center; color: #9ca3af; padding: 20px;">No new notifications</p>');
+                return;
+            }
+
+            var html = '';
+            notifications.forEach(function (notif) {
+                var icon = '';
+                if (notif.type === 'follow') {
+                    icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b47fb" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>';
+                } else if (notif.type === 'like') {
+                    icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>';
+                } else if (notif.type === 'comment') {
+                    icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
+                }
+
+                var timeAgo = getTimeAgo(new Date(notif.time));
+
+                html += '<div style="display: flex; gap: 12px; padding: 12px; border-radius: 8px; ' +
+                    (notif.read ? '' : 'background: rgba(91, 71, 251, 0.05);') +
+                    ' margin-bottom: 8px; cursor: pointer;" onclick="markAsRead(' + notif.id + ')">' +
+                    '<img src="' + notif.profileImage + '" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">' +
+                    '<div style="flex: 1;">' +
+                    '<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">' +
+                    icon +
+                    '<strong style="font-size: 14px; color: #1a1a2e;">' + notif.username + '</strong>' +
+                    '</div>' +
+                    '<p style="margin: 0; font-size: 14px; color: #6c757d;">' + notif.message + '</p>' +
+                    '<span style="font-size: 12px; color: #9ca3af;">' + timeAgo + '</span>' +
+                    '</div>' +
+                    '</div>';
+            });
+
+            list.html(html);
+        }
+
+        function markAsRead(id) {
+            notifications = notifications.map(function (notif) {
+                if (notif.id === id) {
+                    notif.read = true;
+                }
+                return notif;
+            });
+            sessionStorage.setItem('notifications', JSON.stringify(notifications));
+            updateNotificationBadge();
+            displayNotifications();
+        }
+
+        function updateNotificationBadge() {
+            var unreadCount = notifications.filter(function (n) { return !n.read; }).length;
+            var badge = $('#notificationBtn');
+
+            if (unreadCount > 0) {
+                badge.attr('data-count', unreadCount);
+                badge.addClass('notification-badge');
+            } else {
+                badge.attr('data-count', '0');
+                badge.removeClass('notification-badge');
+            }
+        }
+
+        function getTimeAgo(date) {
+            var seconds = Math.floor((new Date() - date) / 1000);
+            var interval = seconds / 31536000;
+            if (interval > 1) return Math.floor(interval) + " years ago";
+            interval = seconds / 2592000;
+            if (interval > 1) return Math.floor(interval) + " months ago";
+            interval = seconds / 86400;
+            if (interval > 1) return Math.floor(interval) + " days ago";
+            interval = seconds / 3600;
+            if (interval > 1) return Math.floor(interval) + " hours ago";
+            interval = seconds / 60;
+            if (interval > 1) return Math.floor(interval) + " minutes ago";
+            return "Just now";
+        }
+
+        // Close dropdown when clicking outside
+        $(document).click(function (event) {
+            if (!$(event.target).closest('#notificationBtn, #notificationDropdown').length) {
+                $('#notificationDropdown').fadeOut(200);
+            }
+        });
+
+        // Load notifications on page load
+        $(document).ready(function () {
+            loadNotifications();
+            updateNotificationBadge();
+        });
+
+        // Expose function globally for follow notifications
+        window.addFollowNotification = function (username, profileImage) {
+            addNotification('follow', 'started following you', username, profileImage);
+        };
+    </script>
+
+    <style>
+        .notification-badge::after {
+            content: attr(data-count);
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+            display: none;
+        }
+
+        .notification-badge[data-count]:not([data-count="0"])::after {
+            display: block;
+        }
+
+        .icon-btn {
+            position: relative;
+        }
+    </style>
+</body>
+</html>

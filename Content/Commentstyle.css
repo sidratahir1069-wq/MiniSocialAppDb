@@ -1,0 +1,412 @@
+﻿/* ============================================
+   ENHANCED COMMENT SECTION STYLES
+   ============================================ */
+
+/* Comments Section Container */
+.comments-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px solid #f0f0f0;
+    animation: slideDown 0.4s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        max-height: 0;
+    }
+
+    to {
+        opacity: 1;
+        max-height: 1000px;
+    }
+}
+
+/* Comments List */
+.comments-list {
+    max-height: 500px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+    padding-right: 5px;
+}
+
+    /* Custom Scrollbar for Comments */
+    .comments-list::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .comments-list::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .comments-list::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+    }
+
+        .comments-list::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+/* Individual Comment Item */
+.comment-item {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.03), rgba(118, 75, 162, 0.03));
+    border: 1px solid rgba(102, 126, 234, 0.1);
+    position: relative;
+    transition: all 0.3s ease;
+    animation: fadeInLeft 0.4s ease-out backwards;
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.comment-item:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.comment-item:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.comment-item:nth-child(3) {
+    animation-delay: 0.2s;
+}
+
+.comment-item:nth-child(4) {
+    animation-delay: 0.25s;
+}
+
+.comment-item:nth-child(5) {
+    animation-delay: 0.3s;
+}
+
+.comment-item:hover {
+    transform: translateX(5px);
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.08), rgba(118, 75, 162, 0.08));
+    border-color: rgba(102, 126, 234, 0.3);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.15);
+}
+
+/* Comment Profile Picture */
+.comment-item .profile-pic-small {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 2px solid transparent;
+    background: linear-gradient(white, white) padding-box, linear-gradient(135deg, #667eea, #764ba2) border-box;
+    transition: transform 0.3s ease;
+}
+
+.comment-item:hover .profile-pic-small {
+    transform: scale(1.1) rotate(5deg);
+}
+
+/* Comment Content */
+.comment-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+    .comment-header strong {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-primary);
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+.comment-time {
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+    .comment-time::before {
+        content: '•';
+        color: var(--border-color);
+    }
+
+.comment-content p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    word-wrap: break-word;
+}
+
+/* Delete Comment Button */
+.delete-comment {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(239, 68, 68, 0.1);
+    border: none;
+    cursor: pointer;
+    color: #ef4444;
+    font-size: 24px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    opacity: 0;
+    transform: scale(0.8);
+}
+
+.comment-item:hover .delete-comment {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.delete-comment:hover {
+    background: #ef4444;
+    color: white;
+    transform: scale(1.1) rotate(90deg);
+    box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+}
+
+/* Add Comment Section */
+.add-comment {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 15px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.8));
+    border-radius: 25px;
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    transition: all 0.3s ease;
+}
+
+    .add-comment:focus-within {
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+    }
+
+    .add-comment .profile-pic-small {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 2px solid transparent;
+        background: linear-gradient(white, white) padding-box, linear-gradient(135deg, #667eea, #764ba2) border-box;
+    }
+
+    .add-comment input {
+        flex: 1;
+        padding: 12px 16px;
+        border: none;
+        background: transparent;
+        font-size: 15px;
+        outline: none;
+        color: var(--text-primary);
+    }
+
+        .add-comment input::placeholder {
+            color: var(--text-secondary);
+        }
+
+    .add-comment button {
+        padding: 10px 24px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+        .add-comment button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .add-comment button:active {
+            transform: scale(0.98);
+        }
+
+/* Empty Comments State */
+.comments-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+}
+
+    .comments-empty svg {
+        width: 50px;
+        height: 50px;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    .comments-empty p {
+        margin: 0;
+        font-size: 15px;
+    }
+
+/* Comment Count Badge */
+.comment-count-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #667eea;
+    margin-bottom: 15px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .comment-item {
+        padding: 12px;
+        gap: 10px;
+    }
+
+        .comment-item .profile-pic-small {
+            width: 36px;
+            height: 36px;
+        }
+
+    .comment-header strong {
+        font-size: 14px;
+    }
+
+    .comment-content p {
+        font-size: 14px;
+    }
+
+    .add-comment {
+        padding: 10px;
+    }
+
+        .add-comment input {
+            font-size: 14px;
+            padding: 10px 12px;
+        }
+
+        .add-comment button {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+    .delete-comment {
+        width: 28px;
+        height: 28px;
+        font-size: 20px;
+    }
+}
+
+/* Loading State for Comments */
+.comments-loading {
+    text-align: center;
+    padding: 30px;
+}
+
+    .comments-loading::after {
+        content: '';
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        border: 3px solid rgba(102, 126, 234, 0.3);
+        border-radius: 50%;
+        border-top-color: #667eea;
+        animation: spin 1s linear infinite;
+    }
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Comment Like Button (Optional - if you want to add comment likes) */
+.comment-like-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+    margin-top: 5px;
+}
+
+    .comment-like-btn:hover {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+    }
+
+    .comment-like-btn.liked {
+        color: #ef4444;
+    }
+
+    .comment-like-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+/* Mention/Tag Styling (if implementing @mentions) */
+.comment-content .mention {
+    color: #667eea;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+    .comment-content .mention:hover {
+        text-decoration: underline;
+        color: #764ba2;
+    }
+
+/* Link Styling in Comments */
+.comment-content a {
+    color: #667eea;
+    text-decoration: underline;
+    transition: color 0.2s ease;
+}
+
+    .comment-content a:hover {
+        color: #764ba2;
+    }
